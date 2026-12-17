@@ -1,6 +1,6 @@
 # What if a page limit changed?
 
-The [maintainer tools server](https://github.com/No3214/mcp-vulnerability-research)
+The [maintainer tools server](https://github.com/creativedictatr/advishelf)
 can export its registered tools without contacting any provider. The
 [eight sample calls](maintainer-calls.json) cover all seven tools, including
 two callers that request different page sizes.

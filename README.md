@@ -26,7 +26,7 @@ runs. The example above exits with 1, so you can put it in a pull request check.
 Use Python 3.11 or newer. Install from this repository.
 
 ```sh
-git clone https://github.com/No3214/stillfits.git
+git clone https://github.com/creativedictatr/stillfits.git
 cd stillfits
 python3 -m venv .venv
 . .venv/bin/activate

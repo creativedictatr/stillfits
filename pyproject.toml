@@ -16,7 +16,7 @@ dependencies = ["jsonschema>=4.23,<5", "referencing>=0.35,<1"]
 stillfits = "stillfits:main"
 
 [project.urls]
-Repository = "https://github.com/No3214/stillfits"
+Repository = "https://github.com/creativedictatr/stillfits"
 
 [tool.setuptools]
 py-modules = ["stillfits"]
