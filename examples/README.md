@@ -5,7 +5,13 @@ can export its registered tools without contacting any provider. The
 [eight sample calls](maintainer-calls.json) cover all seven tools, including
 two callers that request different page sizes.
 
-With both projects installed, run these commands from the stillfits checkout.
+Install that server next to stillfits. It is not on PyPI.
+
+```sh
+python -m pip install git+https://github.com/creativedictatr/advishelf.git
+```
+
+Then run these commands from the stillfits checkout.
 
 ```sh
 mcp-maintainer-tools --export-tools > before.local.json
