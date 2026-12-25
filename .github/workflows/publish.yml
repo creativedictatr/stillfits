@@ -1,6 +1,7 @@
 name: Publish to PyPI
 # Runs only when started by hand from main, for example:
 #   gh workflow run publish.yml -f tag=v0.1.0
+# Check first that the Tests run of that commit is green on every system.
 # PyPI must list this repository and file as a trusted publisher first.
 on:
   workflow_dispatch:

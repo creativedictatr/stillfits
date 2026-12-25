@@ -29,7 +29,14 @@ Use Python 3.11 or newer.
 python -m pip install stillfits
 ```
 
-The three files above are in [examples](https://github.com/creativedictatr/stillfits/tree/main/examples).
+The package does not include the three files above. Get them with the repository,
+then run the command from the top of this page.
+
+```sh
+git clone https://github.com/creativedictatr/stillfits.git
+cd stillfits
+```
+
 Change 50 to 20 in a copy of `calls.json` and run the check again. Both calls now fit.
 
 ## Check your server
@@ -42,7 +49,7 @@ needs a recent Node.js 22 or 24. Your own start command goes after the last `--`
 npx -y @modelcontextprotocol/inspector@2.20.0 --cli --method tools/list --output before.json -- node dist/index.js
 ```
 
-Your environment variables do not reach the server. Pass the ones it needs with
+Most of your environment variables do not reach the server. Pass the ones it needs with
 `-e NAME=value`, before the last `--`.
 
 For a server that is already running over HTTP, use its address instead:
@@ -51,7 +58,7 @@ For a server that is already running over HTTP, use its address instead:
 npx -y @modelcontextprotocol/inspector@2.20.0 --cli http://127.0.0.1:3000/mcp --method tools/list --output before.json
 ```
 
-FastMCP can write the file without Node.js:
+The standalone `fastmcp` package can write the file without Node.js:
 
 ```sh
 fastmcp inspect server.py --format mcp -o before.json
@@ -80,7 +87,7 @@ stillfits before.json after.json calls.json
 | --- | --- |
 | 0 | Every supplied call fits both versions. |
 | 1 | At least one call fits the baseline and breaks with the candidate. |
-| 2 | The comparison could not finish. Stderr names the file and, where it can, the tool or call. |
+| 2 | The comparison could not finish. Stderr says which input failed and, where it can, which tool or call. |
 
 Results follow the order of your calls. Each broken call gets one reason, the
 first that was found.
@@ -140,9 +147,11 @@ responses, permissions and outages separately.
 - Formats are not checked. If a plain string becomes `"format": "date-time"`, `uuid`, `email` or `uri`, the call stays green even if your server now refuses it.
 - A changed default also passes, because defaults are never inserted into a call. Custom keywords have no effect.
 - Check the spelling of argument names in your calls. A schema that allows extra arguments also allows a typo, and that call then tests nothing.
-- `argument_removed` looks at top-level arguments only. A new name inside a nested object is reported if the schema requires it or forbids unlisted names.
-- Patterns follow JavaScript, as JSON Schema asks: `\w` and `\d` match ASCII only. Pydantic reads them as Unicode, so a value with other letters or digits can be reported although a Python server takes it.
-- Named groups written as `(?<name>...)`, `\p{...}` and some other JavaScript syntax do not compile in Python. The run stops when a call reaches such a pattern.
+- `argument_removed` stays silent when the candidate's top-level schema has `additionalProperties`, `anyOf`, `$ref` or a similar rule that can accept unlisted arguments.
+- It also looks at top-level arguments only. A new name inside a nested object is reported if the schema requires it or forbids unlisted names.
+- In patterns `\w`, `\d`, `\s`, `.` and `$` follow JavaScript, as JSON Schema asks: `\w` and `\d` match ASCII only. Pydantic reads them as Unicode, so a value with other letters or digits can be reported although a Python server takes it.
+- Named groups written as `(?<name>...)`, `\p{...}` and some other JavaScript syntax do not compile in Python. The run stops when a call reaches such a pattern. A few rare forms mean something else in Python, such as `{,3}`, `[]a]`, `\a` or an emoji written as two `\u` escapes.
+- Property names in `patternProperties` are matched by Python's rules, where `\w` and `\d` are Unicode.
 - References must stay inside their own schema.
 - Each JSON file can be up to 4 MiB. Supply 1 to 10,000 calls. IDs and tool names accept 1 to 128 ASCII letters, digits, dots, underscores or hyphens. Other names, such as one with a slash, stop the run.
 - Duplicate keys, tool names or case IDs stop the run. Keep production traces and private identifiers out of the repository.

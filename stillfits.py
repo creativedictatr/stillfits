@@ -44,12 +44,12 @@ def translate(part):
         return re.sub(r"\\.", lambda inner: SPACES.get(inner[0], inner[0]), text)
     if text in SPACES:
         return f"[{SPACES[text]}]"
-    return r"\Z" if text == "$" else text
+    return {"$": r"\Z", ".": r"[^\n\r\u2028\u2029]"}.get(text, text)
 
 
 def javascript(value):
     # JSON Schema patterns are JavaScript: \w and \d are ASCII, "$" is the very end.
-    parts = re.compile(r"\\.|\[(?:\\.|[^\]\\])*\]|\$", re.DOTALL)
+    parts = re.compile(r"\\.|\[(?:\\.|[^\]\\])*\]|[$.]", re.DOTALL)
     return re.compile(parts.sub(translate, value), re.ASCII)
 
 

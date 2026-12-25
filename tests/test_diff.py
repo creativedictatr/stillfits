@@ -98,6 +98,14 @@ class Comparison(unittest.TestCase):
         report = self.run_cli(snapshot(SCHEMA), snapshot(renamed), expected=1)
         self.assertEqual(report["regressions"][0]["reason"], "required")
 
+    def test_one_removed_argument_among_others(self):
+        # The baseline may allow anything else. It still listed "old".
+        listed = {"type": "object", "properties": {"q": {}, "old": {}}}
+        before = snapshot({**listed, "additionalProperties": True})
+        calls = [{**CALLS[0], "arguments": {"q": "x", "old": "PRIVATE-MARKER"}}]
+        report = self.run_cli(before, snapshot(SCHEMA), calls, expected=1)
+        self.assertEqual(report["regressions"][0]["reason"], "argument_removed")
+
     def test_a_refused_extra_argument_hides_no_other_break(self):
         before = {"type": "object", "properties": {"q": {}, "limit": {"maximum": 100}}}
         after = {
@@ -577,6 +585,9 @@ class Comparison(unittest.TestCase):
 
     def test_patterns_follow_javascript(self):
         # As JSON Schema asks: \w and \d are ASCII, and "$" is the very end.
+        spaces = "\t\n\v\f\r \u00a0\u1680\u2028\u2029\u202f\u205f\u3000\ufeff"
+        spaces += "".join(map(chr, range(0x2000, 0x200B)))
+        others = "\x1c\x1f!\x85\u180e\u200b\u2027\u202a\u2060\u3001\ufefe\uff00"
         for pattern, value, fits in (
             (r"^[\w-]+$", "report-1", True),
             (r"^[\w-]+$", "münchen", False),
@@ -591,6 +602,14 @@ class Comparison(unittest.TestCase):
             (r"^[\S ]+$", "a\u00a0b", False),
             (r"^[\S ]+$", "a b\u00fc", True),
             (r"^\s$", "\ufeff", True),
+            (r"^.+$", "a\rb", False),
+            (r"^.+$", "a\u2028b", False),
+            (r"^[.]\.$", "..", True),
+            (r"b", "abc", True),
+            (r"^\s+$", spaces, True),
+            (r"\S", spaces, False),
+            (r"^\S+$", others, True),
+            (r"\s", others, False),
             (r"^[\s\S]$", "\u00a0", True),
         ):
             with self.subTest(pattern=pattern, value=value):
@@ -647,6 +666,28 @@ class Comparison(unittest.TestCase):
         anything = snapshot({"type": "object"})
         report = self.run_cli(anything, snapshot(schema), calls, expected=1)
         self.assertEqual(report["regressions"][0]["reason"], "type")
+
+    def test_a_part_with_its_own_id_resolves_its_own_references(self):
+        part = {
+            "$id": "https://example.com/part",
+            "$defs": {"text": {"type": "string"}},
+            "$ref": "#/$defs/text",
+        }
+        inline = {"type": "object", "properties": {"q": part}}
+        behind = {
+            "type": "object",
+            "$defs": {"part": part},
+            "properties": {"q": {"$ref": "#/$defs/part"}},
+        }
+        for schema in (inline, behind):
+            with self.subTest(schema=schema):
+                self.run_cli(snapshot(SCHEMA), snapshot(schema))
+
+    def test_very_deep_input(self):
+        message = self.run_cli(
+            snapshot(SCHEMA), snapshot(SCHEMA), "[" * 200_000, expected=2
+        )
+        self.assertEqual(message, "calls: nested too deeply\n")
 
     def test_a_dialect_can_be_spelled_in_two_ways(self):
         for uri in (DRAFT_07, DRAFT_2020):
