@@ -14,4 +14,4 @@
 
 **Reference**
 
-[pyproject.toml](./pyproject.toml)
+[CHANGELOG.md](./CHANGELOG.md) · [pyproject.toml](./pyproject.toml)

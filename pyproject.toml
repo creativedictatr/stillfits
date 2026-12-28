@@ -4,19 +4,36 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "stillfits"
-version = "0.1.0"
+version = "0.2.0"
 license = "MIT"
 license-files = ["LICENSE"]
 description = "Find saved MCP calls that a proposed tool schema would reject, entirely offline."
 readme = "README.md"
 requires-python = ">=3.11"
-dependencies = ["jsonschema>=4.23,<5", "referencing>=0.35,<1"]
+authors = [{name = "Yunuscan Oruk"}]
+keywords = ["mcp", "model-context-protocol", "json-schema", "compatibility", "testing"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Software Development :: Quality Assurance",
+    "Topic :: Software Development :: Testing",
+]
+dependencies = ["jsonschema>=4.24,<5", "referencing>=0.35,<1"]
 
 [project.scripts]
 stillfits = "stillfits:main"
 
 [project.urls]
 Repository = "https://github.com/creativedictatr/stillfits"
+Issues = "https://github.com/creativedictatr/stillfits/issues"
+Changelog = "https://github.com/creativedictatr/stillfits/blob/main/CHANGELOG.md"
 
 [tool.setuptools]
 py-modules = ["stillfits"]
